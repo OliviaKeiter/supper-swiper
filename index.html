@@ -1,0 +1,1118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>Seed Box — your seed inventory</title>
+<meta name="description" content="A cosy little inventory of the seeds you actually own. Works offline, stays on your phone." />
+
+<!-- ============================================================= -->
+<!--  PWA / HOME-SCREEN  (works offline once loaded; data in       -->
+<!--  localStorage. Fonts fall back to system fonts when offline.) -->
+<!-- ============================================================= -->
+<meta name="theme-color" content="#46613C" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="default" />
+<meta name="apple-mobile-web-app-title" content="Seed Box" />
+
+<!-- App icon. The real home-screen icon is ARTWORK DELIVERABLE #5 (see -->
+<!-- the ARTWORK GUIDE comment block below). Drop a 180x180 + 512x512   -->
+<!-- PNG into an /art folder and these will pick them up. Until then a  -->
+<!-- tiny inline SVG sprout is used so there is always *something*.      -->
+<link rel="apple-touch-icon" href="art/app-icon-180.png" />
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23F1E7D0'/%3E%3Cpath d='M32 51 C32 39 24 33 15 31 C24 29 30 22 32 13 C34 22 40 29 49 31 C40 33 32 39 32 51 Z' fill='%2346613C'/%3E%3Cline x1='32' y1='51' x2='32' y2='31' stroke='%238F4A2C' stroke-width='2.6' stroke-linecap='round'/%3E%3C/svg%3E" />
+<link rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22Seed%20Box%22%2C%22short_name%22%3A%22Seed%20Box%22%2C%22start_url%22%3A%22.%22%2C%22scope%22%3A%22.%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%23F1E7D0%22%2C%22theme_color%22%3A%22%2346613C%22%2C%22icons%22%3A%5B%7B%22src%22%3A%22art%2Fapp-icon-192.png%22%2C%22sizes%22%3A%22192x192%22%2C%22type%22%3A%22image%2Fpng%22%7D%2C%7B%22src%22%3A%22art%2Fapp-icon-512.png%22%2C%22sizes%22%3A%22512x512%22%2C%22type%22%3A%22image%2Fpng%22%7D%5D%7D" />
+
+<!-- Fonts: the ONLY external request. App is fully functional offline -->
+<!-- with the system-font fallbacks declared in --font-* below.        -->
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&display=swap" />
+
+<!--
+  ================================================================
+  ╔══════════════════════════════════════════════════════════════╗
+  ║   SEED BOX — ARTWORK GUIDE  (read me when art is ready)         ║
+  ╚══════════════════════════════════════════════════════════════╝
+
+  HOW TO SWAP IN REAL ARTWORK
+  ---------------------------
+  Every illustration on the page is a labelled "art slot". Each slot
+  shows a dashed placeholder until you give it an image. To swap:
+
+    1. Put your image files in an /art folder next to index.html
+       (or use a base64 data: URI for true single-file offline).
+    2. Open the  "ARTWORK SWAP ZONE"  at the very top of the <style>
+       block below and set the matching variable, e.g.
+            --art-masthead: url("art/seed-box-lid.png");
+    3. Done. The placeholder hides itself automatically and the
+       artwork drops in at the right size. No other code to touch.
+
+  ART DIRECTION (one consistent style for everything)
+  ---------------------------------------------------
+  Warm, whimsical, hand-made nature feel — like a real wooden seed
+  box full of hand-drawn seed packets. Gouache / coloured-pencil
+  storybook texture, soft visible brush grain, gentle hand-inked
+  outlines (never crisp vector). Palette: moss & sage greens, warm
+  terracotta/clay accents, soft cream paper backgrounds. NO pure
+  white, NO pure black, NO neon, NO photo-realism, NO harsh shadows.
+  Cosy, calm, a little folksy. Flat-ish lighting, rounded shapes.
+
+  --- COPY-PASTE PROMPTS FOR CHATGPT / IMAGE GEN ---------------------
+
+  #1  MASTHEAD  (--art-masthead) ~ 1200 x 460, wide banner
+  "A hand-painted gouache illustration of an open wooden garden seed
+   box seen from above, lid tilted open, neatly filled with little
+   hand-drawn paper seed packets and a few loose seeds and dried
+   pods. Warm storybook texture, soft brush grain, hand-inked
+   outlines. Palette of moss green, sage, warm terracotta and cream
+   paper. Soft even light, no harsh shadows, cosy and whimsical.
+   Plenty of calm cream space at top and bottom. Flat, slightly
+   folksy nature illustration."
+
+  #2  EMPTY STATE  (--art-empty) ~ 760 x 560, friendly square-ish
+  "A cosy hand-painted gouache illustration of a single empty open
+   wooden seed box waiting to be filled, one tiny sprout growing
+   beside it. Warm cream background, moss-green and terracotta
+   palette, soft brush texture and gentle ink outlines. Whimsical,
+   inviting, lots of negative space. Storybook nature style."
+
+  #3  SEED-PACKET THUMBNAILS  (--art-type-*) ~ 240 x 240 each, square
+      One per plant type. Keep them a matching SET (same hand, same
+      paper, same framing) so the box feels unified.
+   vegetable (--art-type-vegetable):
+     "A small square hand-painted seed packet illustration for
+      vegetables — a folksy paper packet with a hand-drawn tomato or
+      leafy greens on the front. Gouache texture, moss & terracotta
+      palette, cream paper, ink outlines, soft and whimsical."
+   herb (--art-type-herb):
+     "...same style packet with a hand-drawn sprig of rosemary or
+      basil on the front."
+   flower (--art-type-flower):
+     "...same style packet with a single hand-drawn cottage-garden
+      bloom (zinnia or cosmos) on the front."
+   fruit (--art-type-fruit):
+     "...same style packet with a hand-drawn strawberry or melon on
+      the front."
+   other (--art-type-other):
+     "...same style packet, plain front with a few loose hand-drawn
+      seeds and a sprout doodle."
+
+  #4  FOOTER FLOURISH  (--art-sprig) ~ 600 x 120, very wide & short
+  "A delicate hand-inked horizontal sprig of leaves and tiny seeds,
+   gouache wash in moss green and terracotta on transparent / cream,
+   whimsical storybook botanical border. Centered, lots of breathing
+   room, no text."
+
+  #5  HOME-SCREEN APP ICON  (save as art/app-icon-180.png + 512 + 192)
+  "A rounded-square app icon: a single hand-painted seed or sprout
+   inside a warm cream rounded square, moss-green leaf with a small
+   terracotta stem, soft gouache texture, friendly and simple, reads
+   well at tiny sizes. No text. No pure white or black."
+
+  ===============================================================
+-->
+
+<style>
+/* ===============================================================
+   ░░  ARTWORK SWAP ZONE  ░░
+   Set any of these to  url("art/your-file.png")  to drop real art
+   in. Leave as `none` to keep the friendly dashed placeholder.
+   (See the ARTWORK GUIDE comment above for ready-made prompts.)
+   =============================================================== */
+:root{
+  --art-masthead:        none;   /* #1  wide hero banner            */
+  --art-empty:           none;   /* #2  empty-state illustration    */
+  --art-sprig:           none;   /* #4  footer flourish             */
+
+  /* #3  per-type seed-packet thumbnails (one image each) */
+  --art-type-vegetable:  none;
+  --art-type-herb:       none;
+  --art-type-flower:     none;
+  --art-type-fruit:      none;
+  --art-type-other:      none;
+}
+
+/* ===============================================================
+   Design tokens — warm garden palette (no stark white / pure black)
+   =============================================================== */
+:root{
+  --cream-bg:      #F1E7D0;   /* page                              */
+  --cream-surface: #FBF5E6;   /* cards & panels                    */
+  --cream-raised:  #FFFCF3;   /* inputs / raised bits              */
+  --line:          #E2D6BC;   /* hairline borders                  */
+
+  --slate:         #2B362C;   /* primary text (deep slate-green)   */
+  --slate-soft:    #55604F;   /* secondary text                    */
+
+  --moss:          #46613C;   /* primary green                     */
+  --moss-deep:     #36492F;
+  --sage:          #7E9670;
+  --sage-soft:     #DCE4CF;
+
+  --clay:          #B05E38;   /* warm clay accent                  */
+  --clay-deep:     #8F4A2C;   /* accessible clay for text-on-fill  */
+
+  --amber-bg:      #F6E6C6;   /* "use soon" badge bg               */
+  --amber-ink:     #6E4A1B;   /* "use soon" badge text             */
+  --old-bg:        #F0D8C8;   /* "getting old" badge bg            */
+  --old-ink:       #7A3C20;   /* "getting old" badge text          */
+
+  --radius:        18px;
+  --radius-sm:     12px;
+  --shadow:        0 6px 18px rgba(54,73,47,.10), 0 1px 2px rgba(54,73,47,.08);
+  --shadow-lift:   0 12px 26px rgba(54,73,47,.16), 0 2px 4px rgba(54,73,47,.10);
+
+  --font-display:  "Fraunces", Georgia, "Times New Roman", serif;
+  --font-body:     "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+
+  --ease:          cubic-bezier(.22,.61,.36,1);
+}
+
+*{ box-sizing:border-box; }
+
+html{ -webkit-text-size-adjust:100%; }
+
+body{
+  margin:0;
+  font-family:var(--font-body);
+  color:var(--slate);
+  background-color:var(--cream-bg);
+  /* faint hand-made paper warmth, no external image */
+  background-image:
+    radial-gradient(circle at 18% 12%, rgba(126,150,112,.10), transparent 42%),
+    radial-gradient(circle at 88% 8%,  rgba(176,94,56,.08),  transparent 40%),
+    radial-gradient(circle at 70% 96%, rgba(126,150,112,.10), transparent 45%);
+  background-attachment:fixed;
+  line-height:1.5;
+  -webkit-font-smoothing:antialiased;
+  padding:
+    env(safe-area-inset-top) env(safe-area-inset-right)
+    env(safe-area-inset-bottom) env(safe-area-inset-left);
+}
+
+.app{ max-width:760px; margin:0 auto; padding:18px 16px 40px; }
+
+/* ---- Skip link & visually-hidden helper ---- */
+.skip-link{
+  position:absolute; left:8px; top:-48px; z-index:50;
+  background:var(--moss-deep); color:var(--cream-raised);
+  padding:10px 16px; border-radius:10px; font-weight:600;
+  transition:top .15s var(--ease);
+}
+.skip-link:focus{ top:8px; }
+.sr-only{
+  position:absolute!important; width:1px; height:1px; padding:0; margin:-1px;
+  overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; border:0;
+}
+
+/* =====================  ART SLOTS  ===================== */
+.art-slot{
+  position:relative;
+  background-color:var(--cream-raised);
+  background-size:cover;
+  background-position:center;
+  background-repeat:no-repeat;
+  overflow:hidden;
+}
+.art-slot .placeholder{
+  position:absolute; inset:0;
+  display:flex; flex-direction:column; align-items:center; justify-content:center;
+  gap:8px; text-align:center; padding:14px;
+  color:var(--sage);
+  border:2px dashed var(--sage);
+  border-radius:inherit;
+  background:
+    repeating-linear-gradient(45deg, rgba(126,150,112,.05) 0 10px, transparent 10px 20px);
+}
+.art-slot.has-art .placeholder{ display:none; }
+.art-slot .placeholder svg{ width:34px; height:34px; opacity:.8; }
+.art-slot .ph-label{ font-size:.74rem; font-weight:600; letter-spacing:.02em; color:var(--slate-soft); }
+.art-slot .ph-dim{ font-size:.66rem; color:var(--sage); }
+
+/* =====================  MASTHEAD  ===================== */
+.masthead{ text-align:center; margin-bottom:18px; }
+.art-masthead{
+  background-image:var(--art-masthead);
+  width:100%; aspect-ratio:1200/460;
+  border-radius:var(--radius);
+  box-shadow:var(--shadow);
+  margin-bottom:14px;
+  border:1px solid var(--line);
+}
+.masthead h1{
+  font-family:var(--font-display);
+  font-weight:600; font-optical-sizing:auto;
+  font-size:clamp(2.3rem,9vw,3.2rem);
+  line-height:1.02; margin:.1em 0 .12em;
+  color:var(--moss-deep); letter-spacing:-.01em;
+}
+.masthead .tagline{
+  margin:0 auto; max-width:34ch; color:var(--slate-soft);
+  font-size:1.02rem;
+}
+
+/* =====================  CONTROLS  ===================== */
+.controls{
+  background:var(--cream-surface);
+  border:1px solid var(--line);
+  border-radius:var(--radius);
+  box-shadow:var(--shadow);
+  padding:14px;
+  margin-bottom:14px;
+  display:flex; flex-direction:column; gap:12px;
+}
+.search-row{ display:flex; gap:10px; }
+.search-field{ position:relative; flex:1; }
+.search-field svg{
+  position:absolute; left:12px; top:50%; transform:translateY(-50%);
+  width:20px; height:20px; color:var(--sage); pointer-events:none;
+}
+input[type="search"]{
+  width:100%; min-height:48px;
+  padding:10px 14px 10px 40px;
+  font-family:var(--font-body); font-size:1rem; color:var(--slate);
+  background:var(--cream-raised);
+  border:1.5px solid var(--line); border-radius:var(--radius-sm);
+}
+input[type="search"]::placeholder{ color:var(--sage); }
+
+.btn{
+  font-family:var(--font-body); font-weight:600; font-size:1rem;
+  display:inline-flex; align-items:center; justify-content:center; gap:8px;
+  min-height:48px; padding:10px 18px;
+  border-radius:var(--radius-sm); border:1.5px solid transparent;
+  cursor:pointer; transition:transform .16s var(--ease), box-shadow .16s var(--ease), background-color .16s var(--ease);
+}
+.btn svg{ width:20px; height:20px; }
+.btn-primary{ background:var(--moss); color:var(--cream-raised); box-shadow:var(--shadow); }
+.btn-primary:hover{ background:var(--moss-deep); transform:translateY(-1px); box-shadow:var(--shadow-lift); }
+.btn-clay{ background:var(--clay-deep); color:var(--cream-raised); box-shadow:var(--shadow); }
+.btn-clay:hover{ background:#7c3f25; transform:translateY(-1px); box-shadow:var(--shadow-lift); }
+.btn-ghost{ background:var(--cream-raised); color:var(--moss-deep); border-color:var(--line); }
+.btn-ghost:hover{ background:#fff; transform:translateY(-1px); }
+.btn-add{ white-space:nowrap; }
+
+.filter-row{ display:flex; flex-wrap:wrap; gap:10px; align-items:center; justify-content:space-between; }
+.chips{ display:flex; gap:8px; flex-wrap:wrap; }
+.chip{
+  font-family:var(--font-body); font-size:.92rem; font-weight:600;
+  min-height:40px; padding:7px 14px; cursor:pointer;
+  background:var(--cream-raised); color:var(--slate-soft);
+  border:1.5px solid var(--line); border-radius:999px;
+  transition:background-color .16s var(--ease), color .16s var(--ease), border-color .16s var(--ease);
+}
+.chip[aria-pressed="true"]{ background:var(--sage-soft); color:var(--moss-deep); border-color:var(--sage); }
+.chip .count{ opacity:.7; font-weight:500; }
+
+.sort-field{ display:flex; align-items:center; gap:8px; }
+.sort-field label{ font-size:.9rem; color:var(--slate-soft); font-weight:600; }
+select{
+  font-family:var(--font-body); font-size:.95rem; color:var(--slate);
+  min-height:40px; padding:7px 32px 7px 12px;
+  background:var(--cream-raised);
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%237E9670' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
+  background-repeat:no-repeat; background-position:right 9px center; background-size:16px;
+  border:1.5px solid var(--line); border-radius:var(--radius-sm);
+  appearance:none; -webkit-appearance:none;
+}
+
+/* =====================  SUMMARY  ===================== */
+.summary{
+  margin:0 4px 12px; font-size:.92rem; color:var(--slate-soft);
+  display:flex; align-items:center; gap:8px; flex-wrap:wrap;
+}
+.summary .pip{ width:8px; height:8px; border-radius:50%; background:var(--sage); display:inline-block; }
+.summary .pip.warn{ background:var(--clay); }
+
+/* =====================  SEED LIST  ===================== */
+.seed-list{ list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:14px; }
+
+.seed-card{
+  display:grid;
+  grid-template-columns:84px 1fr;
+  gap:14px;
+  background:var(--cream-surface);
+  border:1px solid var(--line);
+  border-radius:var(--radius);
+  box-shadow:var(--shadow);
+  padding:14px;
+  transition:transform .18s var(--ease), box-shadow .18s var(--ease);
+}
+.seed-card:hover{ transform:translateY(-2px); box-shadow:var(--shadow-lift); }
+.seed-card.is-used{ opacity:.72; }
+
+.card-thumb{
+  width:84px; height:84px;
+  border-radius:14px;
+  align-self:start;
+  border:1px solid var(--line);
+}
+.card-thumb[data-art-type="vegetable"]{ background-image:var(--art-type-vegetable); }
+.card-thumb[data-art-type="herb"]{      background-image:var(--art-type-herb); }
+.card-thumb[data-art-type="flower"]{    background-image:var(--art-type-flower); }
+.card-thumb[data-art-type="fruit"]{     background-image:var(--art-type-fruit); }
+.card-thumb[data-art-type="other"]{     background-image:var(--art-type-other); }
+.card-thumb .placeholder{ gap:0; padding:6px; }
+.card-thumb .placeholder svg{ width:30px; height:30px; opacity:.85; }
+
+.card-main{ min-width:0; display:flex; flex-direction:column; gap:8px; }
+.card-head{ display:flex; flex-direction:column; gap:1px; }
+.card-head .name{ font-family:var(--font-display); font-weight:600; font-size:1.28rem; line-height:1.1; color:var(--slate); }
+.card-head .variety{ font-size:.95rem; color:var(--slate-soft); font-style:italic; }
+.card-head .variety:empty{ display:none; }
+
+.badges{ display:flex; flex-wrap:wrap; gap:6px; }
+.badge{
+  display:inline-flex; align-items:center; gap:5px;
+  font-size:.78rem; font-weight:600; line-height:1;
+  padding:6px 9px; border-radius:999px;
+}
+.badge svg{ width:13px; height:13px; }
+.badge.year{ background:var(--cream-raised); color:var(--slate-soft); border:1px solid var(--line); }
+.badge.type{ background:var(--cream-raised); color:var(--moss-deep); border:1px solid var(--line); text-transform:capitalize; }
+.badge.fresh{ background:var(--sage-soft); color:var(--moss-deep); }
+.badge.soon{ background:var(--amber-bg); color:var(--amber-ink); }
+.badge.old{ background:var(--old-bg); color:var(--old-ink); }
+.badge.used{ background:#E5DFCE; color:#5b5645; }
+
+.meter{ display:flex; align-items:center; gap:8px; }
+.meter .seg{ width:26px; height:9px; border-radius:5px; background:var(--sage-soft); }
+.meter .seg.on{ background:var(--moss); }
+.meter .meter-label{ font-size:.84rem; color:var(--slate-soft); }
+
+.card-actions{ display:flex; gap:6px; flex-wrap:wrap; margin-top:2px; }
+.icon-btn{
+  display:inline-flex; align-items:center; justify-content:center; gap:6px;
+  min-height:40px; min-width:40px; padding:6px 12px;
+  font-family:var(--font-body); font-size:.86rem; font-weight:600;
+  background:var(--cream-raised); color:var(--moss-deep);
+  border:1.5px solid var(--line); border-radius:10px; cursor:pointer;
+  transition:background-color .15s var(--ease), border-color .15s var(--ease), color .15s var(--ease);
+}
+.icon-btn svg{ width:17px; height:17px; }
+.icon-btn:hover{ background:#fff; border-color:var(--sage); }
+.icon-btn.danger{ color:var(--clay-deep); }
+.icon-btn.danger:hover{ background:#fbeee7; border-color:var(--clay); }
+
+/* =====================  EMPTY STATE  ===================== */
+.empty-state{ text-align:center; padding:8px 8px 4px; }
+.art-empty{
+  background-image:var(--art-empty);
+  width:min(320px,80%); margin:0 auto 18px;
+  aspect-ratio:760/560;
+  border-radius:var(--radius);
+}
+.empty-state h2{ font-family:var(--font-display); font-weight:600; color:var(--moss-deep); margin:0 0 6px; font-size:1.5rem; }
+.empty-state p{ color:var(--slate-soft); margin:0 auto 18px; max-width:38ch; }
+.empty-state.hidden{ display:none; }
+.no-results{ text-align:center; color:var(--slate-soft); padding:30px 10px; }
+.no-results.hidden{ display:none; }
+
+/* =====================  FOOTER  ===================== */
+footer{ margin-top:34px; text-align:center; }
+.art-sprig{
+  background-image:var(--art-sprig);
+  width:min(360px,70%); margin:0 auto 12px; aspect-ratio:600/120;
+  border-radius:10px;
+}
+.art-sprig .placeholder{ border-style:dotted; }
+.footer-credit{ font-size:.82rem; color:var(--slate-soft); }
+.footer-credit strong{ color:var(--moss-deep); font-weight:600; }
+.footer-note{ font-size:.74rem; color:var(--sage); margin-top:4px; display:flex; align-items:center; justify-content:center; gap:5px; }
+.footer-note svg{ width:13px; height:13px; }
+
+/* =====================  DIALOG  ===================== */
+dialog{
+  width:min(480px,92vw); border:none; padding:0;
+  border-radius:var(--radius);
+  background:var(--cream-surface);
+  color:var(--slate); box-shadow:var(--shadow-lift);
+}
+dialog::backdrop{ background:rgba(43,54,44,.42); backdrop-filter:blur(2px); }
+.dialog-inner{ padding:20px; }
+.dialog-head{ display:flex; align-items:flex-start; justify-content:space-between; gap:12px; margin-bottom:14px; }
+.dialog-head h2{ font-family:var(--font-display); font-weight:600; color:var(--moss-deep); margin:0; font-size:1.5rem; }
+.dialog-close{
+  background:var(--cream-raised); border:1.5px solid var(--line); border-radius:10px;
+  width:40px; height:40px; min-width:40px; cursor:pointer; color:var(--slate-soft);
+  display:inline-flex; align-items:center; justify-content:center;
+}
+.dialog-close:hover{ background:#fff; }
+.dialog-close svg{ width:20px; height:20px; }
+
+.field{ margin-bottom:14px; }
+.field label{ display:block; font-size:.9rem; font-weight:600; color:var(--slate); margin-bottom:6px; }
+.field .hint{ font-weight:400; color:var(--slate-soft); }
+.field input[type="text"], .field input[type="number"], .field select{
+  width:100%; min-height:48px;
+  font-family:var(--font-body); font-size:1rem; color:var(--slate);
+  background:var(--cream-raised); border:1.5px solid var(--line); border-radius:var(--radius-sm);
+  padding:10px 14px;
+}
+.field select{ padding-right:34px; }
+.field-row{ display:flex; gap:12px; }
+.field-row .field{ flex:1; }
+.dialog-actions{ display:flex; gap:10px; justify-content:flex-end; margin-top:4px; }
+.error-text{ color:var(--clay-deep); font-size:.82rem; margin-top:5px; min-height:1em; }
+
+/* confirm dialog */
+.confirm-inner{ padding:22px; text-align:center; }
+.confirm-inner h2{ font-family:var(--font-display); color:var(--moss-deep); margin:0 0 8px; font-size:1.35rem; }
+.confirm-inner p{ color:var(--slate-soft); margin:0 0 18px; }
+.confirm-actions{ display:flex; gap:10px; justify-content:center; }
+
+/* =====================  TOAST  ===================== */
+.toast{
+  position:fixed; left:50%; bottom:calc(20px + env(safe-area-inset-bottom));
+  transform:translate(-50%,20px);
+  background:var(--moss-deep); color:var(--cream-raised);
+  padding:12px 20px; border-radius:999px; box-shadow:var(--shadow-lift);
+  font-size:.92rem; font-weight:500;
+  opacity:0; pointer-events:none; transition:opacity .2s var(--ease), transform .2s var(--ease);
+  z-index:60; max-width:90vw; text-align:center;
+}
+.toast.show{ opacity:1; transform:translate(-50%,0); }
+
+/* =====================  FOCUS / MOTION  ===================== */
+:focus-visible{ outline:3px solid var(--clay-deep); outline-offset:2px; border-radius:6px; }
+input:focus-visible, select:focus-visible{ outline-offset:1px; border-color:var(--moss); }
+
+@media (prefers-reduced-motion: reduce){
+  *{ transition:none!important; animation:none!important; scroll-behavior:auto!important; }
+}
+
+@media (max-width:430px){
+  .seed-card{ grid-template-columns:64px 1fr; gap:12px; }
+  .card-thumb{ width:64px; height:64px; }
+  .search-row{ flex-direction:column; }
+  .btn-add{ width:100%; }
+}
+</style>
+</head>
+<body>
+<a class="skip-link" href="#seed-region">Skip to your seeds</a>
+
+<div class="app">
+
+  <!-- ====================== MASTHEAD ====================== -->
+  <header class="masthead">
+    <!-- ART SLOT #1 — masthead hero (swap with --art-masthead) -->
+    <figure class="art-slot art-masthead" role="img"
+            aria-label="Illustration: an open wooden seed box filled with hand-drawn seed packets">
+      <div class="placeholder" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h18l-1.2 10.2a2 2 0 0 1-2 1.8H6.2a2 2 0 0 1-2-1.8L3 8Z"/><path d="M3 8 5 4h14l2 4"/><path d="M9 12h6"/></svg>
+        <span class="ph-label">Masthead artwork</span>
+        <span class="ph-dim">~1200 × 460 · set --art-masthead</span>
+      </div>
+    </figure>
+    <h1>Seed Box</h1>
+    <p class="tagline">A cosy little inventory of the seeds you actually own.</p>
+  </header>
+
+  <!-- ====================== CONTROLS ====================== -->
+  <section class="controls" aria-label="Search, filter and add seeds">
+    <div class="search-row">
+      <div class="search-field">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <label class="sr-only" for="search">Search your seeds</label>
+        <input type="search" id="search" placeholder="Search plant or variety…" autocomplete="off" />
+      </div>
+      <button type="button" class="btn btn-clay btn-add" id="addBtn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        Add a seed
+      </button>
+    </div>
+
+    <div class="filter-row">
+      <div class="chips" role="group" aria-label="Filter seeds">
+        <button type="button" class="chip" data-filter="all" aria-pressed="true">All <span class="count" data-count="all"></span></button>
+        <button type="button" class="chip" data-filter="soon" aria-pressed="false">Use soon <span class="count" data-count="soon"></span></button>
+        <button type="button" class="chip" data-filter="fresh" aria-pressed="false">Fresh <span class="count" data-count="fresh"></span></button>
+        <button type="button" class="chip" data-filter="used" aria-pressed="false">Used up <span class="count" data-count="used"></span></button>
+      </div>
+      <div class="sort-field">
+        <label for="sort">Sort</label>
+        <select id="sort">
+          <option value="name">Name A–Z</option>
+          <option value="oldest">Oldest packet first</option>
+          <option value="newest">Newest packet first</option>
+          <option value="amount">Least left first</option>
+        </select>
+      </div>
+    </div>
+  </section>
+
+  <p class="summary" id="summary" aria-live="polite"></p>
+
+  <!-- ====================== SEED REGION ====================== -->
+  <section id="seed-region" aria-label="Your seeds">
+    <ul class="seed-list" id="seedList"></ul>
+
+    <!-- Empty (no seeds at all) -->
+    <div class="empty-state" id="emptyState">
+      <!-- ART SLOT #2 — empty state (swap with --art-empty) -->
+      <figure class="art-slot art-empty" role="img"
+              aria-label="Illustration: an empty open seed box waiting to be filled">
+        <div class="placeholder" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9h18l-1 9.2a2 2 0 0 1-2 1.8H6a2 2 0 0 1-2-1.8L3 9Z"/><path d="M3 9 5 5h14l2 4"/><path d="M12 13v3"/><path d="M12 13a2 2 0 0 1 2-2"/></svg>
+          <span class="ph-label">Empty-state artwork</span>
+          <span class="ph-dim">~760 × 560 · set --art-empty</span>
+        </div>
+      </figure>
+      <h2>Your seed box is empty</h2>
+      <p>Add the seeds you have on hand and Seed Box will keep track of them — and gently nudge you when a packet’s getting old.</p>
+      <button type="button" class="btn btn-primary" id="emptyAddBtn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        Add your first seed
+      </button>
+    </div>
+
+    <!-- No results for current filter/search -->
+    <div class="no-results hidden" id="noResults">
+      <p>No seeds match that. Try another search or filter.</p>
+    </div>
+  </section>
+
+  <!-- ====================== FOOTER ====================== -->
+  <footer>
+    <!-- ART SLOT #4 — footer flourish (swap with --art-sprig) -->
+    <figure class="art-slot art-sprig" role="img" aria-label="Decorative hand-drawn sprig of leaves and seeds">
+      <div class="placeholder" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h18"/><path d="M8 12c0-2 1-3 3-3M8 12c0 2 1 3 3 3"/><path d="M16 12c0-2-1-3-3-3M16 12c0 2-1 3-3 3"/></svg>
+        <span class="ph-label">Footer flourish</span>
+        <span class="ph-dim">~600 × 120 · set --art-sprig</span>
+      </div>
+    </figure>
+    <p class="footer-credit">Made with care · <strong>Keiter &amp; Co.</strong></p>
+    <p class="footer-note">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>
+      Everything stays on your phone.
+    </p>
+  </footer>
+</div>
+
+<!-- ====================== ADD / EDIT DIALOG ====================== -->
+<dialog id="seedDialog" aria-labelledby="dialogTitle">
+  <form method="dialog" class="dialog-inner" id="seedForm" novalidate>
+    <div class="dialog-head">
+      <h2 id="dialogTitle">Add a seed</h2>
+      <button type="button" class="dialog-close" id="dialogClose" aria-label="Close">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="6" y1="6" x2="18" y2="18"/><line x1="18" y1="6" x2="6" y2="18"/></svg>
+      </button>
+    </div>
+
+    <div class="field">
+      <label for="f-name">Plant name</label>
+      <input type="text" id="f-name" name="name" autocomplete="off" maxlength="60" required />
+      <div class="error-text" id="err-name"></div>
+    </div>
+
+    <div class="field-row">
+      <div class="field">
+        <label for="f-variety">Variety <span class="hint">(optional)</span></label>
+        <input type="text" id="f-variety" name="variety" autocomplete="off" maxlength="60" />
+      </div>
+      <div class="field">
+        <label for="f-type">Type</label>
+        <select id="f-type" name="type">
+          <option value="vegetable">Vegetable</option>
+          <option value="herb">Herb</option>
+          <option value="flower">Flower</option>
+          <option value="fruit">Fruit</option>
+          <option value="other">Other</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="field-row">
+      <div class="field">
+        <label for="f-year">Packet year</label>
+        <input type="number" id="f-year" name="year" inputmode="numeric" required />
+        <div class="error-text" id="err-year"></div>
+      </div>
+      <div class="field">
+        <label for="f-amount">How much is left?</label>
+        <select id="f-amount" name="amount">
+          <option value="plenty">Plenty</option>
+          <option value="half">About half</option>
+          <option value="low">Running low</option>
+          <option value="empty">Almost gone</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="dialog-actions">
+      <button type="button" class="btn btn-ghost" id="cancelBtn">Cancel</button>
+      <button type="submit" class="btn btn-primary" id="saveBtn">Save seed</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- ====================== CONFIRM DIALOG ====================== -->
+<dialog id="confirmDialog" aria-labelledby="confirmTitle">
+  <div class="confirm-inner">
+    <h2 id="confirmTitle">Remove this seed?</h2>
+    <p id="confirmMsg">This can’t be undone.</p>
+    <div class="confirm-actions">
+      <button type="button" class="btn btn-ghost" id="confirmCancel">Keep it</button>
+      <button type="button" class="btn btn-clay" id="confirmOk">Remove</button>
+    </div>
+  </div>
+</dialog>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+  "use strict";
+
+  /* -------------------- config -------------------- */
+  var STORAGE_KEY = "seedbox.v1";
+  var CURRENT_YEAR = new Date().getFullYear();
+  var AGING_YEARS = 3;   // gentle "use soon" nudge at this age
+  var OLD_YEARS   = 5;   // a little firmer nudge
+
+  var AMOUNTS = {
+    plenty:{ label:"Plenty",       level:3 },
+    half:  { label:"About half",   level:2 },
+    low:   { label:"Running low",  level:1 },
+    empty: { label:"Almost gone",  level:0 }
+  };
+  var TYPES = ["vegetable","herb","flower","fruit","other"];
+
+  /* -------------------- tiny svg icon set -------------------- */
+  function svg(inner){
+    return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+inner+'</svg>';
+  }
+  var ICONS = {
+    edit:  svg('<path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4 12.5-12.5Z"/>'),
+    trash: svg('<polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>'),
+    check: svg('<path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/>'),
+    restore: svg('<polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/>'),
+    clock: svg('<circle cx="12" cy="12" r="9"/><polyline points="12 8 12 12 14.5 14"/>'),
+    leaf:  svg('<path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6"/>'),
+    /* per-type placeholder doodles */
+    vegetable: svg('<path d="M12 21c-3-4-3-8 0-12 3 4 3 8 0 12Z"/><path d="M12 9V4"/><path d="M12 6c2-2 4-2 4-2"/>'),
+    herb: svg('<path d="M12 22V8"/><path d="M12 14c-3 0-5-2-5-5 3 0 5 2 5 5Z"/><path d="M12 11c3 0 5-2 5-5-3 0-5 2-5 5Z"/>'),
+    flower: svg('<circle cx="12" cy="9" r="2.4"/><path d="M12 9c0-3-3-4-3-4M12 9c0-3 3-4 3-4M12 9c3 0 4 3 4 3M12 9c-3 0-4 3-4 3"/><path d="M12 13v8"/>'),
+    fruit: svg('<path d="M12 7c0-2 2-3 3.5-3C14 6 13 7 12 7Z"/><path d="M16.5 9a4.5 5.5 0 1 1-9 0 4.5 5.5 0 0 1 4.5-5 4.5 5.5 0 0 1 4.5 5Z"/>'),
+    other: svg('<path d="M14 6c4 1 6 4 6 8-4 0-7-2-8-6"/><path d="M10 18C6 17 4 14 4 10c4 0 7 2 8 6"/>')
+  };
+
+  /* -------------------- state -------------------- */
+  var seeds = load();
+  var filter = "all";
+
+  /* -------------------- elements -------------------- */
+  var el = {
+    list: document.getElementById("seedList"),
+    empty: document.getElementById("emptyState"),
+    noResults: document.getElementById("noResults"),
+    summary: document.getElementById("summary"),
+    search: document.getElementById("search"),
+    sort: document.getElementById("sort"),
+    chips: Array.prototype.slice.call(document.querySelectorAll(".chip")),
+    dialog: document.getElementById("seedDialog"),
+    form: document.getElementById("seedForm"),
+    dialogTitle: document.getElementById("dialogTitle"),
+    confirm: document.getElementById("confirmDialog"),
+    confirmMsg: document.getElementById("confirmMsg"),
+    confirmTitle: document.getElementById("confirmTitle"),
+    confirmOk: document.getElementById("confirmOk"),
+    toast: document.getElementById("toast")
+  };
+
+  /* -------------------- storage -------------------- */
+  function load(){
+    try{
+      var raw = localStorage.getItem(STORAGE_KEY);
+      if(!raw) return [];
+      var data = JSON.parse(raw);
+      return Array.isArray(data) ? data : [];
+    }catch(e){ return []; }
+  }
+  function save(){
+    try{ localStorage.setItem(STORAGE_KEY, JSON.stringify(seeds)); }
+    catch(e){ toast("Couldn’t save — storage may be full."); }
+  }
+  function uid(){
+    if(window.crypto && crypto.randomUUID) return crypto.randomUUID();
+    return "s_" + Date.now().toString(36) + Math.random().toString(36).slice(2,8);
+  }
+
+  /* -------------------- helpers -------------------- */
+  function ageOf(s){ return CURRENT_YEAR - Number(s.year); }
+  function statusOf(s){
+    if(s.usedUp) return "used";
+    var a = ageOf(s);
+    if(a >= OLD_YEARS) return "old";
+    if(a >= AGING_YEARS) return "soon";
+    return "fresh";
+  }
+  function ageWords(a){
+    if(a <= 0) return "new this year";
+    if(a === 1) return "1 year old";
+    return a + " years old";
+  }
+
+  /* -------------------- art-slot auto-sync -------------------- */
+  function syncArtSlots(){
+    var slots = document.querySelectorAll(".art-slot");
+    for(var i=0;i<slots.length;i++){
+      var bg = getComputedStyle(slots[i]).backgroundImage;
+      slots[i].classList.toggle("has-art", !!bg && bg !== "none");
+    }
+  }
+
+  /* -------------------- rendering -------------------- */
+  function matchesFilter(s){
+    if(filter === "all") return true;
+    var st = statusOf(s);
+    if(filter === "soon")  return st === "soon" || st === "old";
+    if(filter === "fresh") return st === "fresh";
+    if(filter === "used")  return st === "used";
+    return true;
+  }
+  function matchesSearch(s, q){
+    if(!q) return true;
+    return (s.name + " " + (s.variety||"") + " " + s.type).toLowerCase().indexOf(q) !== -1;
+  }
+  function sortSeeds(arr){
+    var mode = el.sort.value;
+    var copy = arr.slice();
+    copy.sort(function(a,b){
+      if(mode === "name")   return a.name.localeCompare(b.name);
+      if(mode === "oldest") return Number(a.year) - Number(b.year);
+      if(mode === "newest") return Number(b.year) - Number(a.year);
+      if(mode === "amount") return AMOUNTS[a.amount].level - AMOUNTS[b.amount].level;
+      return 0;
+    });
+    return copy;
+  }
+
+  function badge(cls, iconKey, text){
+    var b = document.createElement("span");
+    b.className = "badge " + cls;
+    if(iconKey) b.innerHTML = ICONS[iconKey];
+    b.appendChild(document.createTextNode(text));
+    return b;
+  }
+
+  function buildCard(s){
+    var li = document.createElement("li");
+    li.className = "seed-card" + (s.usedUp ? " is-used" : "");
+
+    /* thumbnail art slot (per type) */
+    var fig = document.createElement("figure");
+    fig.className = "art-slot card-thumb";
+    var type = TYPES.indexOf(s.type) !== -1 ? s.type : "other";
+    fig.setAttribute("data-art-type", type);
+    fig.setAttribute("role","img");
+    fig.setAttribute("aria-label","Illustration of a " + type + " seed packet");
+    var ph = document.createElement("div");
+    ph.className = "placeholder";
+    ph.setAttribute("aria-hidden","true");
+    ph.innerHTML = ICONS[type] || ICONS.other;
+    fig.appendChild(ph);
+    li.appendChild(fig);
+
+    /* main */
+    var main = document.createElement("div");
+    main.className = "card-main";
+
+    var head = document.createElement("div");
+    head.className = "card-head";
+    var name = document.createElement("span");
+    name.className = "name";
+    name.textContent = s.name;
+    var variety = document.createElement("span");
+    variety.className = "variety";
+    variety.textContent = s.variety || "";
+    head.appendChild(name);
+    head.appendChild(variety);
+    main.appendChild(head);
+
+    /* badges */
+    var badges = document.createElement("div");
+    badges.className = "badges";
+    badges.appendChild(badge("year", null, s.year));
+    badges.appendChild(badge("type", null, type));
+    var st = statusOf(s);
+    var a = ageOf(s);
+    if(st === "used")       badges.appendChild(badge("used","check","Used up"));
+    else if(st === "old")   badges.appendChild(badge("old","clock","Getting old · " + ageWords(a)));
+    else if(st === "soon")  badges.appendChild(badge("soon","clock","Use soon · " + ageWords(a)));
+    else                    badges.appendChild(badge("fresh","leaf","Fresh · " + ageWords(a)));
+    main.appendChild(badges);
+
+    /* amount meter */
+    if(!s.usedUp){
+      var meta = AMOUNTS[s.amount] || AMOUNTS.plenty;
+      var meter = document.createElement("div");
+      meter.className = "meter";
+      meter.setAttribute("role","img");
+      meter.setAttribute("aria-label","Amount left: " + meta.label);
+      for(var i=0;i<3;i++){
+        var seg = document.createElement("span");
+        seg.className = "seg" + (i < meta.level ? " on" : "");
+        meter.appendChild(seg);
+      }
+      var ml = document.createElement("span");
+      ml.className = "meter-label";
+      ml.textContent = meta.label;
+      meter.appendChild(ml);
+      main.appendChild(meter);
+    }
+
+    /* actions */
+    var actions = document.createElement("div");
+    actions.className = "card-actions";
+
+    var editBtn = document.createElement("button");
+    editBtn.type = "button"; editBtn.className = "icon-btn";
+    editBtn.innerHTML = ICONS.edit + "<span>Edit</span>";
+    editBtn.setAttribute("aria-label","Edit " + s.name);
+    editBtn.addEventListener("click", function(){ openEdit(s.id); });
+
+    var useBtn = document.createElement("button");
+    useBtn.type = "button"; useBtn.className = "icon-btn";
+    if(s.usedUp){
+      useBtn.innerHTML = ICONS.restore + "<span>Restore</span>";
+      useBtn.setAttribute("aria-label","Restore " + s.name + " to your box");
+    }else{
+      useBtn.innerHTML = ICONS.check + "<span>Used up</span>";
+      useBtn.setAttribute("aria-label","Mark " + s.name + " as used up");
+    }
+    useBtn.addEventListener("click", function(){ toggleUsed(s.id); });
+
+    var delBtn = document.createElement("button");
+    delBtn.type = "button"; delBtn.className = "icon-btn danger";
+    delBtn.innerHTML = ICONS.trash + "<span>Remove</span>";
+    delBtn.setAttribute("aria-label","Remove " + s.name);
+    delBtn.addEventListener("click", function(){ askRemove(s.id); });
+
+    actions.appendChild(editBtn);
+    actions.appendChild(useBtn);
+    actions.appendChild(delBtn);
+    main.appendChild(actions);
+
+    li.appendChild(main);
+    return li;
+  }
+
+  function updateChipCounts(){
+    var counts = { all:seeds.length, soon:0, fresh:0, used:0 };
+    seeds.forEach(function(s){
+      var st = statusOf(s);
+      if(st === "soon" || st === "old") counts.soon++;
+      else if(st === "fresh") counts.fresh++;
+      else if(st === "used") counts.used++;
+    });
+    document.querySelectorAll("[data-count]").forEach(function(n){
+      var k = n.getAttribute("data-count");
+      n.textContent = counts[k] ? "(" + counts[k] + ")" : "";
+    });
+    return counts;
+  }
+
+  function render(){
+    var counts = updateChipCounts();
+
+    /* summary line */
+    el.summary.innerHTML = "";
+    if(seeds.length){
+      var soon = counts.soon;
+      var pip = document.createElement("span");
+      pip.className = "pip" + (soon ? " warn" : "");
+      el.summary.appendChild(pip);
+      var txt = seeds.length + (seeds.length === 1 ? " seed" : " seeds") + " in your box";
+      if(soon) txt += " · " + soon + " to use soon";
+      el.summary.appendChild(document.createTextNode(txt));
+    }
+
+    /* empty box */
+    if(seeds.length === 0){
+      el.empty.classList.remove("hidden");
+      el.list.innerHTML = "";
+      el.noResults.classList.add("hidden");
+      syncArtSlots();
+      return;
+    }
+    el.empty.classList.add("hidden");
+
+    var q = el.search.value.trim().toLowerCase();
+    var visible = sortSeeds(seeds.filter(function(s){
+      return matchesFilter(s) && matchesSearch(s, q);
+    }));
+
+    el.list.innerHTML = "";
+    visible.forEach(function(s){ el.list.appendChild(buildCard(s)); });
+    el.noResults.classList.toggle("hidden", visible.length !== 0);
+
+    syncArtSlots();
+  }
+
+  /* -------------------- toast -------------------- */
+  var toastTimer;
+  function toast(msg){
+    el.toast.textContent = msg;
+    el.toast.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ el.toast.classList.remove("show"); }, 2600);
+  }
+
+  /* -------------------- add / edit dialog -------------------- */
+  var editingId = null;
+
+  function openAdd(){
+    editingId = null;
+    el.dialogTitle.textContent = "Add a seed";
+    el.form.reset();
+    el.form.year.value = CURRENT_YEAR;
+    el.form.amount.value = "plenty";
+    el.form.type.value = "vegetable";
+    clearErrors();
+    showDialog(el.dialog);
+    setTimeout(function(){ el.form.name.focus(); }, 60);
+  }
+  function openEdit(id){
+    var s = seeds.find(function(x){ return x.id === id; });
+    if(!s) return;
+    editingId = id;
+    el.dialogTitle.textContent = "Edit seed";
+    el.form.name.value = s.name;
+    el.form.variety.value = s.variety || "";
+    el.form.type.value = TYPES.indexOf(s.type) !== -1 ? s.type : "other";
+    el.form.year.value = s.year;
+    el.form.amount.value = s.amount;
+    clearErrors();
+    showDialog(el.dialog);
+    setTimeout(function(){ el.form.name.focus(); }, 60);
+  }
+
+  function showDialog(d){
+    if(typeof d.showModal === "function") d.showModal();
+    else d.setAttribute("open","");
+  }
+  function closeDialog(d){
+    if(typeof d.close === "function") d.close();
+    else d.removeAttribute("open");
+  }
+
+  function clearErrors(){
+    document.getElementById("err-name").textContent = "";
+    document.getElementById("err-year").textContent = "";
+  }
+
+  function handleSubmit(e){
+    e.preventDefault();
+    clearErrors();
+    var name = el.form.name.value.trim();
+    var year = parseInt(el.form.year.value, 10);
+    var ok = true;
+
+    if(!name){
+      document.getElementById("err-name").textContent = "Please give this seed a name.";
+      ok = false;
+    }
+    if(!year || year < 1980 || year > CURRENT_YEAR + 1){
+      document.getElementById("err-year").textContent =
+        "Enter a packet year between 1980 and " + (CURRENT_YEAR + 1) + ".";
+      ok = false;
+    }
+    if(!ok){ (name ? el.form.year : el.form.name).focus(); return; }
+
+    var payload = {
+      name: name,
+      variety: el.form.variety.value.trim(),
+      type: el.form.type.value,
+      year: year,
+      amount: el.form.amount.value
+    };
+
+    if(editingId){
+      var s = seeds.find(function(x){ return x.id === editingId; });
+      if(s){ s.name = payload.name; s.variety = payload.variety; s.type = payload.type; s.year = payload.year; s.amount = payload.amount; }
+      toast("Seed updated");
+    }else{
+      seeds.push({
+        id: uid(), name: payload.name, variety: payload.variety, type: payload.type,
+        year: payload.year, amount: payload.amount, usedUp: false, created: Date.now()
+      });
+      toast("Seed added to your box");
+    }
+    save();
+    render();
+    closeDialog(el.dialog);
+  }
+
+  /* -------------------- used / remove -------------------- */
+  function toggleUsed(id){
+    var s = seeds.find(function(x){ return x.id === id; });
+    if(!s) return;
+    s.usedUp = !s.usedUp;
+    save(); render();
+    toast(s.usedUp ? "Marked as used up" : "Back in your box");
+  }
+
+  var pendingRemove = null;
+  function askRemove(id){
+    var s = seeds.find(function(x){ return x.id === id; });
+    if(!s) return;
+    pendingRemove = id;
+    el.confirmTitle.textContent = "Remove " + s.name + "?";
+    el.confirmMsg.textContent = "This takes it out of your seed box for good.";
+    showDialog(el.confirm);
+    setTimeout(function(){ el.confirmOk.focus(); }, 60);
+  }
+  function doRemove(){
+    if(!pendingRemove) return;
+    seeds = seeds.filter(function(x){ return x.id !== pendingRemove; });
+    pendingRemove = null;
+    save(); render();
+    closeDialog(el.confirm);
+    toast("Seed removed");
+  }
+
+  /* -------------------- events -------------------- */
+  document.getElementById("addBtn").addEventListener("click", openAdd);
+  document.getElementById("emptyAddBtn").addEventListener("click", openAdd);
+  document.getElementById("dialogClose").addEventListener("click", function(){ closeDialog(el.dialog); });
+  document.getElementById("cancelBtn").addEventListener("click", function(){ closeDialog(el.dialog); });
+  el.form.addEventListener("submit", handleSubmit);
+
+  document.getElementById("confirmCancel").addEventListener("click", function(){ pendingRemove = null; closeDialog(el.confirm); });
+  el.confirmOk.addEventListener("click", doRemove);
+
+  el.search.addEventListener("input", render);
+  el.sort.addEventListener("change", render);
+
+  el.chips.forEach(function(chip){
+    chip.addEventListener("click", function(){
+      filter = chip.getAttribute("data-filter");
+      el.chips.forEach(function(c){ c.setAttribute("aria-pressed", c === chip ? "true" : "false"); });
+      render();
+    });
+  });
+
+  /* native dialogs: clicking the ::backdrop closes them */
+  [el.dialog, el.confirm].forEach(function(d){
+    d.addEventListener("click", function(e){
+      if(e.target === d){
+        if(d === el.confirm) pendingRemove = null;
+        closeDialog(d);
+      }
+    });
+  });
+
+  window.addEventListener("load", syncArtSlots);
+
+  /* -------------------- go -------------------- */
+  render();
+  syncArtSlots();
+})();
+</script>
+</body>
+</html>
